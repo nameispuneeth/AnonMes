@@ -1,1 +1,762 @@
 @import "tailwindcss";
+
+:root {
+  --wine-core: #4a2430;
+  --wine-deep: #170b10;
+  --wine-panel: #241018;
+  --wine-border: #5a3540;
+  --cream: #f5efe0;
+  --cream-muted: #bfae9f;
+  --paper: #fffdf7;
+  --paper-rule: #dbe3ee;
+  --env-light: #fbf8f0;
+  --env-mid: #e8e2d4;
+  --env-shadow: #d9d1bd;
+  --env-back: #b9b09a;
+  --env-edge: #cfc6ae;
+  --ink: #3b1f28;
+  --ink-muted: #8a6f6f;
+  --seal-hi: #d94a4a;
+  --seal-deep: #7f1d1d;
+  --seal-heart: #ffd9d9;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    color: var(--cream);
+    font-family: "Inter", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 70%, var(--wine-core), var(--wine-deep)) fixed;
+  }
+}
+
+.font-script {
+  font-family: "Dancing Script", cursive;
+}
+
+.am-wine-bg {
+  background: radial-gradient(circle at 50% 70%, var(--wine-core), var(--wine-deep)) fixed;
+}
+
+.am-ruled-paper {
+  background: repeating-linear-gradient(var(--paper) 0 27px, var(--paper-rule) 27px 28px) local;
+}
+
+.am-ruled-paper-warm {
+  background: repeating-linear-gradient(var(--cream) 0 27px, var(--paper-rule) 27px 28px);
+}
+
+.am-paper-card {
+  position: relative;
+  z-index: 2;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+.am-wax-seal {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--seal-heart);
+  background: radial-gradient(circle at 35% 35%, var(--seal-hi), var(--seal-deep));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.am-seal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--seal-deep);
+  border-radius: 999px;
+  background: var(--seal-deep);
+  color: #fff;
+  padding: 11px 20px;
+  font: 600 15px "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.am-seal-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.am-seal-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.am-cream-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--env-mid);
+  color: var(--ink);
+  border: 1px solid var(--env-edge);
+  padding: 11px 22px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.am-cream-btn:hover {
+  transform: translateY(-2px);
+}
+
+.am-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 226, 212, 0.35);
+  background: transparent;
+  color: var(--cream);
+  padding: 8px 16px;
+  font: 600 14px "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.am-pill-btn:hover:not(:disabled),
+.am-pill-btn:focus-visible {
+  background: var(--env-mid);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.am-pill-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.am-pill-btn-solid {
+  background: var(--env-mid);
+  color: var(--ink);
+  border-color: var(--env-edge);
+}
+
+.am-pill-btn-solid:hover:not(:disabled),
+.am-pill-btn-solid:focus-visible {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.am-pill-btn-danger:hover:not(:disabled),
+.am-pill-btn-danger:focus-visible {
+  background: var(--seal-deep);
+  border-color: var(--seal-deep);
+  color: #fff;
+}
+
+.am-pill-btn-armed {
+  background: var(--seal-deep);
+  border-color: var(--seal-hi);
+  color: #fff;
+}
+
+.am-focus:focus-visible,
+.am-seal-btn:focus-visible,
+.am-cream-btn:focus-visible,
+.am-pill-btn:focus-visible {
+  outline: 2px solid #c2414b;
+  outline-offset: 2px;
+}
+
+/* Custom subtle scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(191, 174, 159, 0.45);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(191, 174, 159, 0.7);
+}
+
+/* ---------- Landing page ---------- */
+.am-landing-track {
+  height: 360vh;
+}
+
+.am-landing-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 70%, var(--wine-core), var(--wine-deep));
+}
+
+.am-landing-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+}
+
+.am-landing-hero {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  translate: -50% -50%;
+  z-index: 20;
+  width: min(620px, 84%);
+  text-align: center;
+}
+
+.am-landing-mail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 80px;
+  z-index: 10;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.am-landing-mail > span {
+  position: absolute;
+  inset: 0;
+  background: var(--env-mid);
+  border-radius: 6px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+  transition: translate 0.2s ease;
+}
+
+.am-landing-mail > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--env-light), var(--env-shadow));
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+}
+
+.am-landing-mail > span::after {
+  content: "♥";
+  position: absolute;
+  left: 47px;
+  top: 35px;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  text-align: center;
+  font-size: 13px;
+  border-radius: 50%;
+  color: var(--seal-heart);
+  background: radial-gradient(circle at 35% 35%, var(--seal-hi), var(--seal-deep));
+}
+
+.am-landing-mail:hover > span,
+.am-landing-mail:focus-visible > span {
+  translate: 0 -10px;
+}
+
+.am-landing-mail:focus-visible {
+  outline: none;
+}
+
+.am-landing-mail:focus-visible > span {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.am-peek-bubble {
+  position: absolute;
+  z-index: 25;
+  translate: -50% -100%;
+  max-width: 230px;
+  padding: 10px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+.am-big-env {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 200px;
+  z-index: 5;
+  transform-origin: 0 0;
+  perspective: 900px;
+}
+
+.am-big-env > div {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.am-big-back {
+  inset: 0;
+  background: var(--env-back);
+  border-radius: 8px;
+}
+
+.am-big-letter {
+  left: 10px;
+  top: 10px;
+  width: 300px;
+  height: 182px;
+  z-index: 1;
+  padding: 28px 16px 0;
+  text-align: center;
+  color: var(--ink);
+  border-radius: 6px;
+  line-height: 28px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: repeating-linear-gradient(var(--paper) 0 27px, var(--paper-rule) 27px 28px);
+}
+
+.am-big-front {
+  inset: 0;
+  z-index: 2;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(35deg, var(--env-shadow) 30%, #efe9da 50%, var(--env-shadow) 70%);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.am-big-flap {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 111px;
+  transform-origin: top;
+  background: linear-gradient(var(--env-light), var(--env-edge));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.am-big-seal {
+  left: 125px;
+  top: 76px;
+  width: 70px;
+  height: 70px;
+  line-height: 70px;
+  z-index: 5;
+  text-align: center;
+  font-size: 34px;
+  border-radius: 50%;
+  color: var(--seal-heart);
+  background: radial-gradient(circle at 35% 35%, var(--seal-hi), var(--seal-deep));
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Auth page decorative envelopes ---------- */
+.am-auth-mail {
+  position: fixed;
+  bottom: -20px;
+  width: 130px;
+  height: 86px;
+  border-radius: 6px;
+  background: var(--env-mid);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.am-auth-mail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--env-light), var(--env-shadow));
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+}
+
+.am-auth-mail::after {
+  content: "♥";
+  position: absolute;
+  left: 51px;
+  top: 38px;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 14px;
+  border-radius: 50%;
+  color: var(--seal-heart);
+  background: radial-gradient(circle at 35% 35%, var(--seal-hi), var(--seal-deep));
+}
+
+/* ---------- Inbox page ---------- */
+.am-inbox-mail {
+  position: absolute;
+  width: 130px;
+  height: 86px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: var(--env-mid);
+  border-radius: 6px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+  transition: left 0.4s ease, top 0.4s ease, transform 0.2s ease;
+}
+
+.am-inbox-mail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--env-light), var(--env-shadow));
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.am-inbox-mail::after {
+  content: "♥";
+  position: absolute;
+  left: 51px;
+  top: 38px;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  color: var(--seal-heart);
+  font-size: 14px;
+  background: radial-gradient(circle at 35% 35%, var(--seal-hi), var(--seal-deep));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 0 0 3px rgba(0, 0, 0, 0.15);
+}
+
+.am-inbox-mail:hover,
+.am-inbox-mail:focus-visible {
+  transform: scale(1.08) !important;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  z-index: 30;
+}
+
+.am-reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 490;
+  background: rgba(15, 6, 10, 0.52);
+  backdrop-filter: blur(2px);
+}
+
+.am-reader {
+  position: fixed;
+  left: 50%;
+  top: 47%;
+  translate: -50% -50%;
+  z-index: 500;
+  width: min(300px, calc(100vw - 32px));
+}
+
+.am-reader-env {
+  position: relative;
+  height: 184px;
+  margin-top: 150px;
+  background: var(--env-back);
+  border-radius: 6px;
+  z-index: 0;
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.85));
+  perspective: 900px;
+}
+
+.am-reader-env > div {
+  position: absolute;
+}
+
+.am-reader-letter {
+  left: 12px;
+  top: 12px;
+  width: calc(100% - 24px);
+  height: 160px;
+  padding: 16px 16px 12px;
+  overflow: auto;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+  background: repeating-linear-gradient(var(--paper) 0 27px, var(--paper-rule) 27px 28px) local;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  z-index: 1;
+}
+
+.am-reader-front {
+  inset: 0;
+  background: linear-gradient(35deg, var(--env-shadow) 30%, #efe9da 50%, var(--env-shadow) 70%);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 0 0 6px 6px;
+  z-index: 2;
+}
+
+.am-reader-flap {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 102px;
+  background: linear-gradient(var(--env-light), var(--env-edge));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  z-index: 3;
+  transition: transform 0.4s ease, z-index 0s 0.2s;
+}
+
+.am-reader-env.open .am-reader-flap {
+  transform: rotateX(180deg);
+  z-index: -1;
+}
+
+.am-reader-env.open .am-reader-letter {
+  height: 276px;
+  transform: translateY(-160px);
+  z-index: 4;
+  transition: transform 0.5s 0.4s ease, height 0.5s 0.4s ease, z-index 0s 0.9s;
+}
+
+.am-reader-close {
+  position: absolute;
+  right: -10px;
+  top: -28px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  z-index: 10;
+}
+
+.am-history-drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(340px, 100%);
+  z-index: 600;
+  background: var(--wine-panel);
+  border-left: 1px solid var(--wine-border);
+  padding: 18px;
+  overflow: auto;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.55);
+}
+
+.am-old-card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 14px;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.am-sticker {
+  font-size: 52px;
+  line-height: 62px;
+  text-align: right;
+  rotate: -8deg;
+  user-select: none;
+}
+
+/* ---------- Message send & sent pages ---------- */
+.am-float-env {
+  position: fixed;
+  bottom: -60px;
+  width: 56px;
+  height: 38px;
+  border-radius: 4px;
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(to bottom right, transparent 49%, var(--env-back) 50%) left / 50% 60% no-repeat,
+    linear-gradient(to bottom left, transparent 49%, var(--env-back) 50%) right / 50% 60% no-repeat,
+    var(--env-mid);
+  animation: am-rise linear infinite;
+}
+
+@keyframes am-rise {
+  to {
+    transform: translateY(-115vh) rotate(200deg);
+  }
+}
+
+.am-stamp-seal {
+  animation: am-stamp-big 0.5s ease-out;
+}
+
+@keyframes am-stamp-big {
+  from {
+    transform: scale(2.5) rotate(-30deg);
+    opacity: 0;
+  }
+}
+
+.am-send-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(23, 11, 16, 0.92);
+  perspective: 900px;
+}
+
+.am-send-env {
+  position: relative;
+  width: 280px;
+  height: 180px;
+  background: var(--env-back);
+  border-radius: 8px;
+  animation: am-env-fly 0.7s 1.8s ease-in forwards;
+}
+
+.am-send-env > div {
+  position: absolute;
+}
+
+.am-send-note {
+  left: 14px;
+  right: 14px;
+  top: 10px;
+  height: 150px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(var(--paper) 0 19px, var(--paper-rule) 19px 20px);
+  animation: am-env-tuck 0.7s ease-in both;
+}
+
+.am-send-front {
+  inset: 0;
+  background: linear-gradient(35deg, var(--env-shadow) 30%, #efe9da 50%, var(--env-shadow) 70%);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 0 0 8px 8px;
+}
+
+.am-send-flap {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+  background: var(--env-mid);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  animation: am-env-shut 0.5s 0.7s both;
+}
+
+.am-send-seal {
+  left: 112px;
+  top: 72px;
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+  animation: am-stamp-seal 0.4s 1.25s both;
+}
+
+@keyframes am-env-tuck {
+  from {
+    transform: translateY(-130px);
+  }
+}
+
+@keyframes am-env-shut {
+  from {
+    transform: rotateX(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes am-stamp-seal {
+  from {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes am-env-fly {
+  to {
+    transform: translate(60vw, -80vh) rotate(25deg) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.am-chip {
+  border: 1px solid var(--env-edge);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.am-chip:hover {
+  transform: translateY(-2px);
+}
+
+.am-chip-sticker {
+  font-size: 22px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+
+.am-chip-sticker[aria-pressed="true"] {
+  background: var(--seal-deep);
+  border-color: var(--seal-deep);
+  transform: scale(1.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-float-env,
+  .am-stamp-seal {
+    animation: none;
+  }
+
+  .am-inbox-mail,
+  .am-reader-flap,
+  .am-reader-env.open .am-reader-letter,
+  .am-landing-mail > span,
+  .am-chip,
+  .am-pill-btn,
+  .am-cream-btn,
+  .am-seal-btn {
+    transition: none;
+  }
+}
