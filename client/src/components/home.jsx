@@ -689,7 +689,7 @@ export default function Home() {
             </p>
           )}
 
-          {fresh.length === 0 && (
+          {fresh.length === 0 && !current && (
             <p className="mt-[26vh] px-6 text-center text-sm text-[#bfae9f]">
               No new messages. Share your link to get some.
             </p>
@@ -737,10 +737,10 @@ export default function Home() {
             </button>
             <div className={`am-reader-env ${readerOpen ? "open" : ""}`}>
               <div className="am-reader-letter custom-scrollbar">
-                <div className="mb-2 justify-right gap-2 border-t border-dashed border-[#cfc6ae] pt-1.5 text-xs leading-normal text-[#8a6f6f]">
+                <div className="mb-2 border-b border-dashed border-[#cfc6ae] pb-1.5 text-right text-xs leading-normal text-[#8a6f6f]">
                   <span>{formatRelative(current.sentAt)}</span>
                 </div>
-                <p className="m-0 mb-5 whitespace-pre-wrap">{current.text}</p>
+                <p className="m-0 mb-3 whitespace-pre-wrap">{current.text}</p>
                 <div className="am-sticker">{current.sticker}</div>
               </div>
               <div className="am-reader-front" />
