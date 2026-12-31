@@ -9,6 +9,7 @@ import SignIn from "./components/Auth/signin";
 import SignUp from "./components/Auth/signup";
 import AuthPage from "./components/Auth/AuthPage";
 import Home from "./components/home";
+import History from "./components/History";
 import Landing from "./components/Landing";
 import Message from "./components/message";
 import NotFound from "./NotFoundPage";
@@ -43,6 +44,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<RootRoute />} />
             <Route path="/inbox" element={<Home />} />
+            <Route path="/history" element={<History />} />
             <Route path="/u/:token" element={<Message />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />

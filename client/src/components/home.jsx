@@ -1,76 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { io } from "socket.io-client";
-import { Copy, LogOut, RefreshCcw, Share2, SlidersVertical, Trash2 } from "lucide-react";
+import { Copy, LogOut, RefreshCcw, Share2, SlidersVertical } from "lucide-react";
 import { API_URL, clearToken, getToken } from "../utils/auth";
+import { decorateMsg, formatRelative } from "../utils/messages";
+import StoryShareModal from "./StoryShareModal";
 
-const STICKERS = ["🎉", "🌻", "🔥", "💌", "⭐"];
 const MAX_VISIBLE = 30;
 const SLUG_REGEX = /^[A-Za-z0-9_-]{3,30}$/;
-
-function hashString(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function getMsgKey(m) {
-  if (m?._id) return String(m._id);
-  const ts = m?.sentAt ? new Date(m.sentAt).getTime() : 0;
-  return `${ts}::${m?.message ?? ""}`;
-}
-
-function decorateMsg(m) {
-  const key = getMsgKey(m);
-  const h1 = hashString(key);
-  const h2 = hashString(`${key}:y`);
-  const h3 = hashString(`${key}:r`);
-  const h4 = hashString(`${key}:s`);
-  return {
-    key,
-    _id: m._id ? String(m._id) : null,
-    raw: {
-      ...(m._id ? { _id: m._id } : {}),
-      message: m.message,
-      sentAt: m.sentAt,
-    },
-    text: m.message ?? "",
-    sentAt: m.sentAt,
-    seen: Boolean(m.seen),
-    openedAt: m.openedAt
-      ? new Date(m.openedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      : null,
-    openedTs: m.openedAt ? new Date(m.openedAt).getTime() : 0,
-    sticker: m.sticker && STICKERS.includes(m.sticker) ? m.sticker : STICKERS[h4 % STICKERS.length],
-    x: (h1 % 10000) / 10000,
-    y: (h2 % 10000) / 10000,
-    r: ((h3 % 10000) / 10000) * 30 - 15,
-  };
-}
-
-function formatRelative(sentAt) {
-  if (!sentAt) return "";
-  const diff = (Date.now() - new Date(sentAt).getTime()) / 1000;
-  if (!Number.isFinite(diff) || diff < 5) return "Just now";
-  const units = [
-    ["year", 60 * 60 * 24 * 365],
-    ["month", 60 * 60 * 24 * 30],
-    ["week", 60 * 60 * 24 * 7],
-    ["day", 60 * 60 * 24],
-    ["hour", 60 * 60],
-    ["minute", 60],
-  ];
-  for (const [label, secs] of units) {
-    const val = Math.floor(diff / secs);
-    if (val > 0) return `${val} ${val === 1 ? label : `${label}s`} ago`;
-  }
-  const s = Math.floor(diff);
-  return `${s}s ago`;
-}
 
 function toLocalDateTimeInput(date) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -102,8 +40,8 @@ export default function Home() {
   const [fresh, setFresh] = useState([]);
   const [history, setHistory] = useState([]);
   const [current, setCurrent] = useState(null);
+  const [shareMsg, setShareMsg] = useState(null);
   const [readerOpen, setReaderOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [stacked, setStacked] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [slug, setSlug] = useState("");
@@ -284,17 +222,16 @@ export default function Home() {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key !== "Escape") return;
+      if (shareMsg) return;
       if (current) closeReader();
       else if (linkModalOpen) {
         setLinkModalOpen(false);
         setArmed(false);
-      } else if (historyOpen) {
-        setHistoryOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [current, linkModalOpen, historyOpen, closeReader]);
+  }, [shareMsg, current, linkModalOpen, closeReader]);
 
   const openMail = async (m) => {
     if (current) {
@@ -345,42 +282,6 @@ export default function Home() {
       }
     } catch {
       toast.error("Could not save opened status.");
-    }
-  };
-
-  const deleteMessage = async (msg) => {
-    const token = getToken();
-    if (!token) {
-      handleAuthFailure("Please sign in again.");
-      return;
-    }
-
-    try {
-      const res = await fetch(`${API_URL}/api/user/deletemsg`, {
-        method: "POST",
-        headers: {
-          authorization: token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ msg: msg.raw }),
-      });
-      const data = await res.json();
-      if (data.status === "ok") {
-        toast.success("Message deleted.");
-        setFresh((prev) => prev.filter((x) => x.key !== msg.key));
-        setHistory((prev) => prev.filter((x) => x.key !== msg.key));
-        setCurrent((prev) => {
-          if (prev && prev.key === msg.key) {
-            setReaderOpen(false);
-            return null;
-          }
-          return prev;
-        });
-      } else {
-        toast.error(data.error || "Unable to delete message.");
-      }
-    } catch {
-      toast.error("Network error while deleting message.");
     }
   };
 
@@ -605,13 +506,13 @@ export default function Home() {
           {stacked ? "Scatter" : "Stack"}
         </button>
 
-        <button
-          type="button"
+        <Link
+          to="/history"
+          state={{ history, shareId }}
           className="am-pill-btn am-pill-btn-solid"
-          onClick={() => setHistoryOpen(true)}
         >
           History ({history.length})
-        </button>
+        </Link>
 
         <button
           type="button"
@@ -737,7 +638,17 @@ export default function Home() {
             </button>
             <div className={`am-reader-env ${readerOpen ? "open" : ""}`}>
               <div className="am-reader-letter custom-scrollbar">
-                <div className="mb-2 border-b border-dashed border-[#cfc6ae] pb-1.5 text-right text-xs leading-normal text-[#8a6f6f]">
+                <div className="mb-2 flex items-center justify-between gap-2 border-b border-dashed border-[#cfc6ae] pb-1.5 text-xs leading-normal text-[#8a6f6f]">
+                  <button
+                    type="button"
+                    className="am-focus inline-flex cursor-pointer items-center gap-1 rounded border-0 bg-transparent px-1 py-0.5 text-xs font-medium text-[#7f1d1d] hover:bg-[#f5efe0]"
+                    onClick={() => setShareMsg(current)}
+                    aria-label="Share as Story or Status"
+                    title="Share as Story or Status"
+                  >
+                    <Share2 size={12} />
+                    Share
+                  </button>
                   <span>{formatRelative(current.sentAt)}</span>
                 </div>
                 <p className="m-0 mb-3 whitespace-pre-wrap">{current.text}</p>
@@ -911,59 +822,12 @@ export default function Home() {
           </div>
         </>
       )}
-
-      {historyOpen && (
-        <>
-          <div
-            className="am-reader-backdrop"
-            style={{ zIndex: 590 }}
-            onClick={() => setHistoryOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="am-history-drawer custom-scrollbar" aria-label="Opened messages history">
-            <div className="flex items-center justify-between gap-2 border-b border-[rgba(245,239,224,0.14)] pb-3">
-              <h2 className="m-0 text-base font-semibold text-[#f5efe0]">
-                History ({history.length})
-              </h2>
-              <button
-                type="button"
-                className="am-pill-btn"
-                style={{ padding: "6px 12px" }}
-                onClick={() => setHistoryOpen(false)}
-              >
-                ✕ Close
-              </button>
-            </div>
-
-            {history.length === 0 ? (
-              <p className="mt-8 text-center text-sm text-[#bfae9f]">
-                Messages you open will show up here.
-              </p>
-            ) : (
-              history.map((m) => (
-                <article key={m.key} className="am-old-card">
-                  <p className="m-0 mb-3 whitespace-pre-wrap">{m.text}</p>
-                  <div className="am-sticker">{m.sticker}</div>
-                  <div className="mt-1 flex items-center justify-between gap-2 border-t border-dashed border-[#e5ded0] pt-2 text-xs text-[#8a6f6f]">
-                    <span>
-                      Opened at {m.openedAt}
-                      {m.sentAt ? ` · ${formatRelative(m.sentAt)}` : ""}
-                    </span>
-                    <button
-                      type="button"
-                      className="am-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-1 text-[#8a6f6f] hover:bg-[#f5efe0] hover:text-[#7f1d1d]"
-                      onClick={() => deleteMessage(m)}
-                      aria-label="Delete message"
-                      title="Delete message"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </article>
-              ))
-            )}
-          </aside>
-        </>
+      {shareMsg && (
+        <StoryShareModal
+          message={shareMsg}
+          shareUrl={shareUrl}
+          onClose={() => setShareMsg(null)}
+        />
       )}
     </div>
   );
