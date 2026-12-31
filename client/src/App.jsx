@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { Analytics } from "@vercel/analytics/react";
 import "./index.css";
 import SignIn from "./components/Auth/signin";
 import SignUp from "./components/Auth/signup";
@@ -50,6 +51,7 @@ export default function App() {
           </Routes>
         </Router>
       </GoogleOAuthProvider>
+      <Analytics />
     </>
   );
 }
