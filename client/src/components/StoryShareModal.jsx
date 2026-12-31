@@ -2,13 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { Copy, Download, Share2 } from "lucide-react";
 import { renderStoryBlob, triggerDownload } from "../utils/storyCard";
+import { STICKERS } from "../utils/messages";
 
-const LINK_PROMPTS = [
-  { label: "Anonymous", text: "Send me secret\nmessages!", sticker: "💌" },
-  { label: "Confession", text: "Tell me something you\nnever told me.", sticker: "🔥" },
-  { label: "Advice", text: "Give me honest advice\nor feedback.", sticker: "🌻" },
-  { label: "AMA", text: "Ask me anything —\nno names shown.", sticker: "⭐" },
-];
+const DEFAULT_LINK_TEXT = "Send me secret\nmessages!";
+const DEFAULT_LINK_STICKER = "💌";
 
 export default function StoryShareModal({
   message,
@@ -18,17 +15,16 @@ export default function StoryShareModal({
 }) {
   const isLinkMode = mode === "link";
   const latestUrlRef = useRef("");
-  const [promptIndex, setPromptIndex] = useState(0);
-  const [customText, setCustomText] = useState(LINK_PROMPTS[0].text);
+  const [customText, setCustomText] = useState(DEFAULT_LINK_TEXT);
+  const [customSticker, setCustomSticker] = useState(DEFAULT_LINK_STICKER);
   const [blob, setBlob] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [generating, setGenerating] = useState(true);
   const [sharing, setSharing] = useState(false);
 
-  const activePrompt = LINK_PROMPTS[promptIndex];
   const displayUrl = shareUrl ? shareUrl.replace(/^https?:\/\//, "") : "";
   const cardText = isLinkMode ? customText : message?.text;
-  const cardSticker = isLinkMode ? activePrompt.sticker : message?.sticker;
+  const cardSticker = isLinkMode ? customSticker || DEFAULT_LINK_STICKER : message?.sticker;
   const filename = isLinkMode ? "anonmes-link-story.png" : "anonmes-story.png";
 
   useEffect(() => {
@@ -178,26 +174,33 @@ export default function StoryShareModal({
         </div>
 
         {isLinkMode && (
-          <div className="mb-3 space-y-2 text-left">
-            <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Prompt style">
-              {LINK_PROMPTS.map((p, idx) => (
+          <div className="mb-3 space-y-2.5 text-left">
+            <div className="flex items-center justify-center gap-1.5" role="group" aria-label="Pick an emoji">
+              {STICKERS.map((s) => (
                 <button
-                  key={p.label}
+                  key={s}
                   type="button"
-                  onClick={() => {
-                    setPromptIndex(idx);
-                    setCustomText(p.text);
-                  }}
-                  aria-pressed={promptIndex === idx && customText === p.text}
-                  className={`am-focus cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    promptIndex === idx && customText === p.text
-                      ? "border-[#7f1d1d] bg-[#7f1d1d] text-white"
-                      : "border-[#cfc6ae] bg-[#f5efe0] text-[#3b1f28] hover:bg-[#e8e2d4]"
+                  onClick={() => setCustomSticker(s)}
+                  aria-pressed={customSticker === s}
+                  aria-label={`Use ${s} emoji`}
+                  className={`am-focus flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-lg transition-transform ${
+                    customSticker === s
+                      ? "scale-110 border-[#7f1d1d] bg-[#7f1d1d]"
+                      : "border-[#cfc6ae] bg-[#f5efe0] hover:bg-[#e8e2d4]"
                   }`}
                 >
-                  {p.sticker} {p.label}
+                  {s}
                 </button>
               ))}
+              <input
+                type="text"
+                value={customSticker}
+                onChange={(e) => setCustomSticker(e.target.value)}
+                maxLength={8}
+                aria-label="Custom emoji"
+                title="Type any emoji"
+                className="am-focus h-9 w-11 rounded-full border border-[#cfc6ae] bg-white px-1 text-center text-base text-[#3b1f28]"
+              />
             </div>
             <textarea
               value={customText}
