@@ -124,7 +124,15 @@ async function ensureFonts() {
   }
 }
 
-export async function renderStoryBlob({ text, sticker = "💌", shareUrl = "" }) {
+export async function renderStoryBlob({
+  text,
+  sticker = "💌",
+  shareUrl = "",
+  eyebrow = "SECRET MESSAGE FOR ME",
+  caption = "",
+  footerText = "Say it without saying who.",
+  showFooterUrl = true,
+}) {
   await ensureFonts();
 
   const canvas = document.createElement("canvas");
@@ -156,7 +164,7 @@ export async function renderStoryBlob({ text, sticker = "💌", shareUrl = "" })
 
   ctx.fillStyle = "#d8c8bb";
   ctx.font = '600 28px "Inter", system-ui, sans-serif';
-  ctx.fillText("SECRET MESSAGE FOR ME", WIDTH / 2, 315);
+  ctx.fillText(eyebrow, WIDTH / 2, 315);
 
   // Card dimensions & typography auto-fit
   const cardX = 96;
@@ -170,6 +178,7 @@ export async function renderStoryBlob({ text, sticker = "💌", shareUrl = "" })
   const bottomPad = 48;
 
   const trimmedText = String(text || "").trim();
+  const captionH = caption ? 72 : 0;
   const candidates = trimmedText.length <= 24 ? [72, 60, 52, 44] : trimmedText.length <= 90 ? [54, 46, 40, 36] : [42, 38, 34, 30, 26];
 
   let fontSize = candidates[candidates.length - 1];
@@ -181,17 +190,17 @@ export async function renderStoryBlob({ text, sticker = "💌", shareUrl = "" })
     lineHeight = Math.round(size * 1.48);
     ctx.font = `500 ${fontSize}px "Inter", system-ui, sans-serif`;
     lines = wrapText(ctx, trimmedText, textMaxW);
-    const neededH = topHeaderSpace + lines.length * lineHeight + stickerAreaH + bottomPad;
+    const neededH = topHeaderSpace + lines.length * lineHeight + captionH + stickerAreaH + bottomPad;
     if (neededH <= maxCardH) break;
   }
 
-  const maxLines = Math.max(1, Math.floor((maxCardH - topHeaderSpace - stickerAreaH - bottomPad) / lineHeight));
+  const maxLines = Math.max(1, Math.floor((maxCardH - topHeaderSpace - captionH - stickerAreaH - bottomPad) / lineHeight));
   if (lines.length > maxLines) {
     lines = lines.slice(0, maxLines);
     lines[maxLines - 1] = `${lines[maxLines - 1].replace(/\s+\S*$/, "")}…`;
   }
 
-  const contentH = topHeaderSpace + lines.length * lineHeight + stickerAreaH + bottomPad;
+  const contentH = topHeaderSpace + lines.length * lineHeight + captionH + stickerAreaH + bottomPad;
   const cardH = Math.max(minCardH, Math.min(maxCardH, contentH));
   const cardY = Math.round(HEIGHT / 2 - cardH / 2 + 20);
 
@@ -237,17 +246,29 @@ export async function renderStoryBlob({ text, sticker = "💌", shareUrl = "" })
   // Message text centered nicely vertically when short
   const textBlockH = lines.length * lineHeight;
   const availableTextH = cardH - topHeaderSpace - stickerAreaH - bottomPad;
-  const startY = cardY + topHeaderSpace + Math.max(0, (availableTextH - textBlockH) / 2);
+  const startY = cardY + topHeaderSpace + Math.max(0, (availableTextH - (textBlockH + captionH)) / 2);
 
   ctx.fillStyle = "#3b1f28";
   ctx.font = `500 ${fontSize}px "Inter", system-ui, sans-serif`;
-  ctx.textAlign = trimmedText.length <= 60 && lines.length <= 2 ? "center" : "left";
+  ctx.textAlign = caption || (trimmedText.length <= 60 && lines.length <= 2) ? "center" : "left";
   ctx.textBaseline = "top";
   const textX = ctx.textAlign === "center" ? WIDTH / 2 : cardX + innerPadX;
 
   lines.forEach((line, idx) => {
     ctx.fillText(line, textX, startY + idx * lineHeight);
   });
+
+  if (caption) {
+    let captionSize = 28;
+    ctx.font = `600 ${captionSize}px "Inter", system-ui, sans-serif`;
+    while (captionSize > 18 && ctx.measureText(caption).width > textMaxW) {
+      captionSize -= 2;
+      ctx.font = `600 ${captionSize}px "Inter", system-ui, sans-serif`;
+    }
+    ctx.fillStyle = "#7f1d1d";
+    ctx.textAlign = "center";
+    ctx.fillText(caption, WIDTH / 2, startY + textBlockH + 26);
+  }
 
   // Tilted emoji sticker
   ctx.save();
@@ -265,9 +286,9 @@ export async function renderStoryBlob({ text, sticker = "💌", shareUrl = "" })
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = '600 32px "Inter", system-ui, sans-serif';
-  ctx.fillText("Say it without saying who.", WIDTH / 2, footerY);
+  ctx.fillText(footerText, WIDTH / 2, footerY);
 
-  if (shareUrl) {
+  if (showFooterUrl && shareUrl) {
     const displayUrl = shareUrl.replace(/^https?:\/\//, "");
     ctx.font = '500 26px "Inter", system-ui, sans-serif';
     const pillW = Math.min(WIDTH - 140, Math.max(360, ctx.measureText(displayUrl).width + 88));

@@ -1,46 +1,81 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { Copy, Download, Share2 } from "lucide-react";
 import { renderStoryBlob, triggerDownload } from "../utils/storyCard";
 
-export default function StoryShareModal({ message, shareUrl = "", onClose }) {
+const LINK_PROMPTS = [
+  { label: "Anonymous", text: "Send me secret\nmessages!", sticker: "💌" },
+  { label: "Confession", text: "Tell me something you\nnever told me.", sticker: "🔥" },
+  { label: "Advice", text: "Give me honest advice\nor feedback.", sticker: "🌻" },
+  { label: "AMA", text: "Ask me anything —\nno names shown.", sticker: "⭐" },
+];
+
+export default function StoryShareModal({
+  message,
+  mode = "message",
+  shareUrl = "",
+  onClose,
+}) {
+  const isLinkMode = mode === "link";
+  const latestUrlRef = useRef("");
+  const [promptIndex, setPromptIndex] = useState(0);
+  const [customText, setCustomText] = useState(LINK_PROMPTS[0].text);
   const [blob, setBlob] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [generating, setGenerating] = useState(true);
   const [sharing, setSharing] = useState(false);
 
+  const activePrompt = LINK_PROMPTS[promptIndex];
+  const displayUrl = shareUrl ? shareUrl.replace(/^https?:\/\//, "") : "";
+  const cardText = isLinkMode ? customText : message?.text;
+  const cardSticker = isLinkMode ? activePrompt.sticker : message?.sticker;
+  const filename = isLinkMode ? "anonmes-link-story.png" : "anonmes-story.png";
+
   useEffect(() => {
-    if (!message) return undefined;
+    return () => {
+      if (latestUrlRef.current) {
+        URL.revokeObjectURL(latestUrlRef.current);
+        latestUrlRef.current = "";
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isLinkMode && !message) return undefined;
     let active = true;
-    let objectUrl = "";
 
-    setGenerating(true);
-    setBlob(null);
-    setPreviewUrl("");
-
-    renderStoryBlob({
-      text: message.text,
-      sticker: message.sticker,
-      shareUrl,
-    })
-      .then((nextBlob) => {
-        if (!active) return;
-        objectUrl = URL.createObjectURL(nextBlob);
-        setBlob(nextBlob);
-        setPreviewUrl(objectUrl);
+    const timer = setTimeout(() => {
+      setGenerating(true);
+      renderStoryBlob({
+        text: cardText,
+        sticker: cardSticker,
+        shareUrl,
+        eyebrow: isLinkMode ? "SEND ME A SECRET" : "SECRET MESSAGE FOR ME",
+        caption: isLinkMode ? displayUrl : "",
+        footerText: isLinkMode ? "Paste your link sticker below." : "Say it without saying who.",
+        showFooterUrl: !isLinkMode,
       })
-      .catch(() => {
-        if (active) toast.error("Could not generate share card.");
-      })
-      .finally(() => {
-        if (active) setGenerating(false);
-      });
+        .then((nextBlob) => {
+          if (!active) return;
+          const nextUrl = URL.createObjectURL(nextBlob);
+          if (latestUrlRef.current) URL.revokeObjectURL(latestUrlRef.current);
+          latestUrlRef.current = nextUrl;
+          setBlob(nextBlob);
+          setPreviewUrl(nextUrl);
+        })
+        .catch(() => {
+          if (active) toast.error("Could not generate share card.");
+        })
+        .finally(() => {
+          if (active) setGenerating(false);
+        });
+    }, isLinkMode ? 150 : 0);
 
     return () => {
       active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      clearTimeout(timer);
     };
-  }, [message, shareUrl]);
+  }, [isLinkMode, message, cardText, cardSticker, shareUrl, displayUrl]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -52,13 +87,13 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
 
   const handleDownload = () => {
     if (!blob) return;
-    triggerDownload(blob, "anonmes-story.png");
+    triggerDownload(blob, filename);
     toast.success("Story image downloaded! Upload it to Instagram or WhatsApp Status.");
   };
 
   const handleShare = async () => {
     if (!blob) return;
-    const file = new File([blob], "anonmes-story.png", { type: "image/png" });
+    const file = new File([blob], filename, { type: "image/png" });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       setSharing(true);
@@ -69,7 +104,6 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
           text: shareUrl ? `Send me a secret message: ${shareUrl}` : "Send me a secret message!",
         });
       } catch (err) {
-        // User cancelling the share sheet is expected — ignore AbortError
         if (err?.name !== "AbortError") {
           handleDownload();
         }
@@ -103,7 +137,7 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Share as Story or Status"
+        aria-label={isLinkMode ? "Share link to Story or Status" : "Share as Story or Status"}
         className="am-paper-card top-1/2 left-1/2 w-[min(360px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 p-5 text-center"
         style={{
           position: "fixed",
@@ -113,7 +147,9 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
         }}
       >
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="m-0 text-[18px] font-bold text-[#3b1f28]">Share as Story / Status</h2>
+          <h2 className="m-0 text-[18px] font-bold text-[#3b1f28]">
+            {isLinkMode ? "Add link to Story / Status" : "Share as Story / Status"}
+          </h2>
           <button
             type="button"
             className="am-focus flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cfc6ae] bg-white text-sm text-[#3b1f28] hover:bg-[#f5efe0]"
@@ -124,7 +160,7 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
           </button>
         </div>
 
-        <div className="mx-auto mb-4 flex aspect-[9/16] max-h-[52dvh] items-center justify-center overflow-hidden rounded-xl bg-[#170b10] shadow-md">
+        <div className="mx-auto mb-3 flex aspect-[9/16] max-h-[48dvh] items-center justify-center overflow-hidden rounded-xl bg-[#170b10] shadow-md">
           {generating ? (
             <div
               className="h-9 w-9 animate-spin rounded-full border-4 border-[#f5efe0]/25 border-t-[#f5efe0]"
@@ -140,6 +176,40 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
             <p className="px-4 text-xs text-[#bfae9f]">Preview unavailable.</p>
           )}
         </div>
+
+        {isLinkMode && (
+          <div className="mb-3 space-y-2 text-left">
+            <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Prompt style">
+              {LINK_PROMPTS.map((p, idx) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    setPromptIndex(idx);
+                    setCustomText(p.text);
+                  }}
+                  aria-pressed={promptIndex === idx && customText === p.text}
+                  className={`am-focus cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    promptIndex === idx && customText === p.text
+                      ? "border-[#7f1d1d] bg-[#7f1d1d] text-white"
+                      : "border-[#cfc6ae] bg-[#f5efe0] text-[#3b1f28] hover:bg-[#e8e2d4]"
+                  }`}
+                >
+                  {p.sticker} {p.label}
+                </button>
+              ))}
+            </div>
+            <textarea
+              value={customText}
+              onChange={(e) => setCustomText(e.target.value)}
+              rows={2}
+              maxLength={120}
+              aria-label="Edit card text"
+              placeholder="Write your prompt..."
+              className="am-focus w-full resize-none rounded-lg border border-[#cfc6ae] bg-white px-3 py-2 text-center text-sm text-[#3b1f28] placeholder:text-[#8a6f6f]"
+            />
+          </div>
+        )}
 
         <button
           type="button"
@@ -175,7 +245,9 @@ export default function StoryShareModal({ message, shareUrl = "", onClose }) {
         </div>
 
         <p className="mt-3 mb-0 text-[11px] leading-relaxed text-[#8a6f6f]">
-          On mobile, tap Share to post directly to Instagram Stories or WhatsApp Status. On desktop, download the PNG and upload it.
+          {isLinkMode
+            ? "Share the image to your Story or Status, then tap Copy link to add it as a clickable link sticker."
+            : "On mobile, tap Share to post directly to Instagram Stories or WhatsApp Status. On desktop, download the PNG and upload it."}
         </p>
       </div>
     </>

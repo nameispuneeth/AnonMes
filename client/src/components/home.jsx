@@ -41,6 +41,7 @@ export default function Home() {
   const [history, setHistory] = useState([]);
   const [current, setCurrent] = useState(null);
   const [shareMsg, setShareMsg] = useState(null);
+  const [shareLinkOpen, setShareLinkOpen] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const [stacked, setStacked] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
@@ -222,7 +223,7 @@ export default function Home() {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key !== "Escape") return;
-      if (shareMsg) return;
+      if (shareMsg || shareLinkOpen) return;
       if (current) closeReader();
       else if (linkModalOpen) {
         setLinkModalOpen(false);
@@ -231,7 +232,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [shareMsg, current, linkModalOpen, closeReader]);
+  }, [shareMsg, shareLinkOpen, current, linkModalOpen, closeReader]);
 
   const openMail = async (m) => {
     if (current) {
@@ -300,17 +301,7 @@ export default function Home() {
 
   const shareLink = () => {
     if (!shareUrl) return;
-    if (navigator.share) {
-      navigator
-        .share({
-          title: "Send me a secret message",
-          text: "Tell me something anonymously on AnonMes:",
-          url: shareUrl,
-        })
-        .catch(() => { });
-    } else {
-      copyLink();
-    }
+    setShareLinkOpen(true);
   };
 
   const handleChangeUrl = async () => {
@@ -827,6 +818,14 @@ export default function Home() {
           message={shareMsg}
           shareUrl={shareUrl}
           onClose={() => setShareMsg(null)}
+        />
+      )}
+
+      {shareLinkOpen && (
+        <StoryShareModal
+          mode="link"
+          shareUrl={shareUrl}
+          onClose={() => setShareLinkOpen(false)}
         />
       )}
     </div>
