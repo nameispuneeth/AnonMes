@@ -776,14 +776,7 @@ export default function Home() {
               </div>
             </form>
 
-            {note && (
-              <p
-                className="mt-4 mb-0 rounded-md bg-[#f5efe0] px-3 py-2 text-center text-xs font-medium text-[#3b1f28]"
-                role="status"
-              >
-                {note}
-              </p>
-            )}
+
           </div>
         </>
       )}

@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 const http = require("http");
 const server = http.createServer(app);
 const { Server } = require("socket.io");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 const io = new Server(server, { cors: { origin: "*" } });
 app.set("io", io);
 
@@ -19,8 +20,22 @@ mongoose.connect(process.env.MONGODB_URL).then(() => {
     console.log(error);
 });
 
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 500,
+    message: "Too many requests from this IP, please try again after 15 minutes",
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req, res) => {
+        return req.headers.authorization || ipKeyGenerator(req.ip)
+    }
+})
+
 app.use(cors());
 app.use(express.json());
+app.use(limiter)
+
+module.exports = app
 
 io.on("connection", (socket) => {
 
