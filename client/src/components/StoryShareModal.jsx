@@ -183,11 +183,10 @@ export default function StoryShareModal({
                   onClick={() => setCustomSticker(s)}
                   aria-pressed={customSticker === s}
                   aria-label={`Use ${s} emoji`}
-                  className={`am-focus flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-lg transition-transform ${
-                    customSticker === s
+                  className={`am-focus flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-lg transition-transform ${customSticker === s
                       ? "scale-110 border-[#7f1d1d] bg-[#7f1d1d]"
                       : "border-[#cfc6ae] bg-[#f5efe0] hover:bg-[#e8e2d4]"
-                  }`}
+                    }`}
                 >
                   {s}
                 </button>

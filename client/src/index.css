@@ -418,6 +418,190 @@
   background: radial-gradient(circle at 35% 35%, var(--seal-hi), var(--seal-deep));
 }
 
+/* ---------- App header (Inbox & History) ---------- */
+.am-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--cream);
+  font: 500 14px "Inter", system-ui, sans-serif;
+}
+
+.am-header-sub {
+  display: flex;
+  justify-content: space-between;
+}
+
+.am-header-logo {
+  font-family: "Dancing Script", cursive;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cream);
+  text-decoration: none;
+  justify-self: start;
+}
+
+.am-header-share {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  min-width: 0;
+}
+
+.am-header-share-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 260px;
+  opacity: 0.75;
+  margin-right: 8px;
+}
+
+.am-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.am-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.am-header-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.am-header-btn:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.am-header-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.am-header-btn-text {
+  padding: 0 14px;
+}
+
+.am-header-share .am-header-btn {
+  border: 0;
+}
+
+.am-header-share .am-header-copy {
+  background: var(--cream);
+  color: var(--ink);
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.am-header-share .am-header-copy:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.am-header-badge {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.am-header-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.am-header-back h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (max-width: 760px) {
+  .am-header {
+    grid-template-columns: 1fr auto;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .am-header-sub {
+    display: flex;
+  }
+
+  .am-header-share {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .am-header-share-url {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .am-header {
+    padding: 12px;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .am-header-logo {
+    font-size: 24px;
+  }
+
+  .am-header-nav {
+    gap: 6px;
+  }
+
+  .am-header-btn {
+    height: 34px;
+    min-width: 34px;
+    gap: 5px;
+  }
+
+  .am-header-btn-text {
+    padding: 0 10px;
+  }
+
+  .am-header-share {
+    padding-left: 14px;
+  }
+
+  .am-header-share .am-header-copy {
+    padding: 0 12px;
+  }
+}
+
 /* ---------- Inbox page ---------- */
 .am-inbox-mail {
   position: absolute;
@@ -761,6 +945,7 @@
   .am-reader-env.open .am-reader-letter,
   .am-landing-mail > span,
   .am-chip,
+  .am-header-btn,
   .am-pill-btn,
   .am-cream-btn,
   .am-seal-btn {

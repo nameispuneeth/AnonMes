@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { io } from "socket.io-client";
-import { Copy, LogOut, RefreshCcw, Share2, SlidersVertical } from "lucide-react";
+import { LogOut, RefreshCcw, Share2, SlidersVertical } from "lucide-react";
 import { API_URL, clearToken, getToken } from "../utils/auth";
 import { decorateMsg, formatRelative } from "../utils/messages";
 import StoryShareModal from "./StoryShareModal";
@@ -29,7 +29,6 @@ function PageSpinner() {
 export default function Home() {
   const navigate = useNavigate();
   const floorRef = useRef(null);
-  const urlInputRef = useRef(null);
   const armTimerRef = useRef(null);
   const socketRef = useRef(null);
   const userIdRef = useRef("");
@@ -43,7 +42,6 @@ export default function Home() {
   const [shareMsg, setShareMsg] = useState(null);
   const [shareLinkOpen, setShareLinkOpen] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
-  const [stacked, setStacked] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [slug, setSlug] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -53,6 +51,7 @@ export default function Home() {
   const [floorSize, setFloorSize] = useState({ width: 0, height: 0 });
 
   const shareUrl = shareId ? `${window.location.origin}/u/${shareId}` : "";
+  const displayShareUrl = shareUrl.replace(/^https?:\/\//, "");
 
   const handleAuthFailure = useCallback(
     (message) => {
@@ -295,7 +294,7 @@ export default function Home() {
         setNote("Copy");
       }, 2000)
     } catch {
-      urlInputRef.current?.select();
+      toast.error("Could not copy link.");
     }
   };
 
@@ -473,92 +472,33 @@ export default function Home() {
 
   return (
     <div className="am-wine-bg flex h-dvh flex-col overflow-hidden text-[#f5efe0]">
-      <header className="flex flex-wrap items-center gap-2 border-b border-[rgba(245,239,224,0.12)] px-4 py-3.5 sm:px-6 sm:py-4">
-        <div className="mr-auto flex items-baseline gap-3">
-          <span className="font-script hidden text-[26px] leading-none font-bold sm:inline">
-            AnonMes
-          </span>
+      <header className="am-header">
+        <div className="am-header-logo">AnonMes</div>
 
-        </div>
-
-        <button
-          type="button"
-          className="am-pill-btn"
-          onClick={() => fetchDetails({ silent: true })}
-          disabled={refreshing || loading}
-          aria-label="Refresh messages"
-          title="Refresh messages"
-        >
-          <RefreshCcw size={15} className={refreshing ? "animate-spin" : ""} />
-          <span className="hidden sm:inline">Refresh</span>
-        </button>
-
-        <button type="button" className="am-pill-btn" onClick={() => setStacked((s) => !s)}>
-          {stacked ? "Scatter" : "Stack"}
-        </button>
-
-        <Link
-          to="/history"
-          state={{ history, shareId }}
-          className="am-pill-btn am-pill-btn-solid"
-        >
-          History ({history.length})
-        </Link>
-
-        <button
-          type="button"
-          className="am-pill-btn am-pill-btn-danger"
-          onClick={handleLogout}
-          aria-label="Log out"
-          title="Log out"
-        >
-          <LogOut size={15} />
-          <span className="hidden sm:inline">Log out</span>
-        </button>
-      </header>
-
-      <section
-        className="border-b border-[rgba(245,239,224,0.12)] px-4 py-3 text-center sm:px-6 mb-2"
-        aria-label="Your secret message link"
-      >
-        <div className="mx-auto flex max-w-[560px] items-center justify-center gap-2">
-          <input
-            ref={urlInputRef}
-            value={shareUrl}
-            readOnly
-            placeholder="Loading link..."
-            aria-label="Your link"
-            className="am-focus min-w-0 flex-1 rounded-full border-0 bg-[#fffdf7] px-4 py-2 text-sm text-[#3b1f28]"
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          <button
-            type="button"
-            className="am-pill-btn shrink-0"
-            onClick={copyLink}
-            disabled={!shareUrl}
-            aria-label="Copy link"
+        <div className="am-header-share" role="region" aria-label="Your secret message link">
+          <span
+            className="am-header-share-url"
+            title={shareUrl || undefined}
           >
-            <Copy size={14} />
-            <span className="hidden sm:inline">{note}</span>
-          </button>
+            {displayShareUrl || "Loading link..."}
+          </span>
           <button
             type="button"
-            className="am-pill-btn shrink-0"
+            className="am-header-btn"
             onClick={shareLink}
             disabled={!shareUrl}
-            aria-label="Share link"
+            aria-label="Share"
+            title="Share"
           >
-            <Share2 size={14} />
-            <span className="hidden sm:inline">Share</span>
+            <Share2 size={16} />
           </button>
           <button
             type="button"
-            className="am-pill-btn shrink-0"
-            style={{ padding: "8px 10px" }}
-            aria-label="Link configuration"
+            className="am-header-btn"
+            aria-label="Link settings"
             aria-haspopup="dialog"
             aria-expanded={linkModalOpen}
-            title="Link configuration"
+            title="Link settings"
             onClick={() => {
               setArmed(false);
               setLinkModalOpen(true);
@@ -566,10 +506,48 @@ export default function Home() {
           >
             <SlidersVertical size={16} />
           </button>
+          <button
+            type="button"
+            className="am-header-btn am-header-copy"
+            onClick={copyLink}
+            disabled={!shareUrl}
+          >
+            {note === "Copied" ? "Copied" : "Copy link"}
+          </button>
         </div>
 
+        <nav className="am-header-nav" aria-label="Inbox actions">
+          <Link
+            to="/history"
+            state={{ history, shareId }}
+            className="am-header-btn am-header-btn-text"
+          >
+            History <span className="am-header-badge">{history.length}</span>
+          </Link>
 
-      </section>
+
+          <button
+            type="button"
+            className="am-header-btn"
+            onClick={() => fetchDetails({ silent: true })}
+            disabled={refreshing || loading}
+            aria-label="Refresh"
+            title="Refresh"
+          >
+            <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />
+          </button>
+
+          <button
+            type="button"
+            className="am-header-btn"
+            onClick={handleLogout}
+            aria-label="Log out"
+            title="Log out"
+          >
+            <LogOut size={16} />
+          </button>
+        </nav>
+      </header>
 
       {loading ? (
         <PageSpinner />
@@ -588,14 +566,10 @@ export default function Home() {
           )}
 
           {floorSize.width > 0 &&
-            shown.map((m, i) => {
-              const left = stacked
-                ? floorSize.width / 2 - 65 + m.x * 16 - 8
-                : side + m.x * room;
-              const top = stacked
-                ? Math.max(24, floorSize.height - 130 - Math.max(0, i - shown.length + 12) * 4)
-                : Math.max(36, floorSize.height - 120 - m.y * band);
-              const turn = stacked ? m.r / 3 : m.r;
+            shown.map((m) => {
+              const left = side + m.x * room;
+              const top = Math.max(36, floorSize.height - 120 - m.y * band);
+              const turn = m.r;
 
               return (
                 <button

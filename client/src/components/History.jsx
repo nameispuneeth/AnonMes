@@ -131,46 +131,42 @@ export default function History() {
 
   return (
     <div className="am-wine-bg flex min-h-dvh flex-col text-[#f5efe0]">
-      <header className="flex flex-wrap items-center gap-2 border-b border-[rgba(245,239,224,0.12)] px-4 py-3.5 sm:px-6 sm:py-4">
-        <div className="mr-auto flex items-baseline gap-3">
+      <header className="am-header am-header-sub">
+        <div className="am-header-back">
           <Link
             to="/"
-            className="font-script hidden text-[26px] leading-none font-bold text-[#f5efe0] no-underline sm:inline"
+            className="am-header-btn"
+            aria-label="Back to inbox"
+            title="Back to inbox"
           >
-            AnonMes
+            <ArrowLeft size={16} />
           </Link>
-          <h1 className="m-0 text-[20px] font-semibold tracking-[-0.2px] sm:text-[22px]">
-            History ({history.length})
-          </h1>
+          <h1>History</h1>
+          <span className="am-header-badge">{history.length}</span>
         </div>
 
-        <Link to="/" className="am-pill-btn am-pill-btn-solid">
-          <ArrowLeft size={15} />
-          <span>Inbox</span>
-        </Link>
+        <nav className="am-header-nav" aria-label="History actions">
+          <button
+            type="button"
+            className="am-header-btn"
+            onClick={() => fetchHistory({ silent: true })}
+            disabled={refreshing || loading}
+            aria-label="Refresh"
+            title="Refresh"
+          >
+            <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />
+          </button>
 
-        <button
-          type="button"
-          className="am-pill-btn"
-          onClick={() => fetchHistory({ silent: true })}
-          disabled={refreshing || loading}
-          aria-label="Refresh history"
-          title="Refresh history"
-        >
-          <RefreshCcw size={15} className={refreshing ? "animate-spin" : ""} />
-          <span className="hidden sm:inline">Refresh</span>
-        </button>
-
-        <button
-          type="button"
-          className="am-pill-btn am-pill-btn-danger"
-          onClick={handleLogout}
-          aria-label="Log out"
-          title="Log out"
-        >
-          <LogOut size={15} />
-          <span className="hidden sm:inline">Log out</span>
-        </button>
+          <button
+            type="button"
+            className="am-header-btn"
+            onClick={handleLogout}
+            aria-label="Log out"
+            title="Log out"
+          >
+            <LogOut size={16} />
+          </button>
+        </nav>
       </header>
 
       {loading ? (
